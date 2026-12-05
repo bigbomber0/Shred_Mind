@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ShredMind - 手放しブレインダンプ</title>
+  <meta name="description" content="仕事の不安や頭の中のモヤモヤを外に吐き出し、AIによる仕分けと手放し体験でメンタルの負荷を和らげるアプリ">
+  <meta name="theme-color" content="#0B0F17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ShredMind">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230B0F17'/%3E%3Crect x='116' y='96' width='280' height='180' rx='24' fill='%23151C28' stroke='%2338B2AC' stroke-width='20'/%3E%3Cline x1='164' y1='156' x2='348' y2='156' stroke='%2394A3B8' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='164' y1='206' x2='292' y2='206' stroke='%2394A3B8' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='148' y1='310' x2='148' y2='404' stroke='%23D69E2E' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='202' y1='310' x2='202' y2='424' stroke='%2338B2AC' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='256' y1='310' x2='256' y2='392' stroke='%23D69E2E' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='310' y1='310' x2='310' y2='428' stroke='%2338B2AC' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='364' y1='310' x2='364' y2='398' stroke='%23D69E2E' stroke-width='18' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230B0F17'/%3E%3Crect x='116' y='96' width='280' height='180' rx='24' fill='%23151C28' stroke='%2338B2AC' stroke-width='20'/%3E%3Cline x1='164' y1='156' x2='348' y2='156' stroke='%2394A3B8' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='164' y1='206' x2='292' y2='206' stroke='%2394A3B8' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='148' y1='310' x2='148' y2='404' stroke='%23D69E2E' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='202' y1='310' x2='202' y2='424' stroke='%2338B2AC' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='256' y1='310' x2='256' y2='392' stroke='%23D69E2E' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='310' y1='310' x2='310' y2='428' stroke='%2338B2AC' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='364' y1='310' x2='364' y2='398' stroke='%23D69E2E' stroke-width='18' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --card: #151C28;
+      --card-hover: #1B2434;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #E2E8F0;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --teal: #38B2AC;
+      --teal-soft: rgba(56, 178, 172, 0.14);
+      --amber: #D69E2E;
+      --amber-soft: rgba(214, 158, 46, 0.14);
+      --danger: #E53E3E;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.65;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    .app-container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 18px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      font-size: 1.05rem;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: var(--card-hover);
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .icon-btn.muted {
+      color: var(--text-dim);
+    }
+
+    /* Demo Mode Banner */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(214, 158, 46, 0.09);
+      border: 1px solid rgba(214, 158, 46, 0.25);
+      color: #EBD08A;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .demo-banner:hover {
+      background: rgba(214, 158, 46, 0.14);
+    }
+
+    .demo-banner.hidden {
+      display: none;
+    }
+
+    .demo-banner-link {
+      text-decoration: underline;
+      white-space: nowrap;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active {
+      background: rgba(56, 178, 172, 0.16);
+      color: var(--teal);
+    }
+
+    .badge {
+      background: var(--teal);
+      color: #071314;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .badge.empty {
+      display: none;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Prompt Chips */
+    .chips-label {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .chip:hover, .chip:active {
+      border-color: rgba(56, 178, 172, 0.45);
+      color: var(--teal);
+      background: rgba(56, 178, 172, 0.08);
+    }
+
+    /* Input Area */
+    .dump-box {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px 52px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 18px;
+    }
+
+    .dump-box:focus-within {
+      border-color: rgba(56, 178, 172, 0.5);
+      box-shadow: 0 0 0 3px rgba(56, 178, 172, 0.09);
+    }
+
+    #dumpInput {
+      width: 100%;
+      min-height: 200px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.75;
+      resize: vertical;
+    }
+
+    #dumpInput::placeholder {
+      color: var(--text-dim);
+    }
+
+    .dump-toolbar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .char-hint {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      padding-left: 4px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clear-text-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-text-btn.visible {
+      display: inline-block;
+    }
+
+    .clear-text-btn:hover {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mic-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .mic-btn:hover {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text);
+    }
+
+    .mic-btn.recording {
+      background: rgba(229, 62, 62, 0.18);
+      border-color: rgba(229, 62, 62, 0.6);
+      color: #FEB2B2;
+      animation: pulseMic 1.4s infinite;
+    }
+
+    .mic-btn.hidden {
+      display: none;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(229, 62, 62, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 62, 62, 0); }
+    }
+
+    /* Primary Action Button */
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38B2AC 0%, #2C8F8A 100%);
+      color: #061314;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, opacity 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(56, 178, 172, 0.18);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(56, 178, 172, 0.26);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(6, 19, 20, 0.25);
+      border-top-color: #061314;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error Toast / Inline Message */
+    .error-box {
+      margin-top: 12px;
+      background: rgba(229, 62, 62, 0.12);
+      border: 1px solid rgba(229, 62, 62, 0.35);
+      color: #FEB2B2;
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    /* Result Sections */
+    .result-section {
+      margin-bottom: 26px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .section-dot.amber { background: var(--amber); box-shadow: 0 0 10px rgba(214, 158, 46, 0.6); }
+    .section-dot.teal { background: var(--teal); box-shadow: 0 0 10px rgba(56, 178, 172, 0.6); }
+
+    .section-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .shred-all-btn {
+      border: 1px solid rgba(214, 158, 46, 0.4);
+      background: var(--amber-soft);
+      color: #F6D88C;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .shred-all-btn:hover {
+      background: rgba(214, 158, 46, 0.24);
+    }
+
+    /* Uncontrollable Card & Shredder Wrapper */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shred-wrapper {
+      position: relative;
+      transition: max-height 0.45s ease, margin 0.45s ease, opacity 0.35s ease;
+    }
+
+    .uncontrollable-card {
+      background: var(--card);
+      border: 1px solid rgba(214, 158, 46, 0.24);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-worry-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .card-compassion {
+      font-size: 0.84rem;
+      color: #CBD5E1;
+      background: rgba(214, 158, 46, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .shred-btn {
+      width: 100%;
+      border: 1px solid rgba(214, 158, 46, 0.35);
+      background: rgba(214, 158, 46, 0.12);
+      color: #F6D88C;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .shred-btn:hover {
+      background: rgba(214, 158, 46, 0.22);
+    }
+
+    .shred-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Shredder Strips Animation */
+    .shred-stage {
+      position: relative;
+      width: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .shred-slit {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: -2px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(214, 158, 46, 0.6), transparent);
+      border-radius: 999px;
+      opacity: 0;
+      animation: slitGlow 0.85s ease forwards;
+      z-index: 5;
+    }
+
+    @keyframes slitGlow {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+
+    .shred-strip {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      overflow: hidden;
+      will-change: transform, opacity;
+      border-right: 1px solid rgba(11, 15, 23, 0.75);
+      animation: shredFall var(--dur, 0.92s) cubic-bezier(0.35, 0.05, 0.65, 0.95) var(--delay, 0s) forwards;
+    }
+
+    .shred-strip-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--full-w);
+      height: 100%;
+    }
+
+    @keyframes shredFall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 1;
+      }
+      18% {
+        transform: translateY(8px) translateX(var(--jiggle, 0px)) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(150px) translateX(var(--drift, 0px)) rotate(var(--rot, 0deg));
+        opacity: 0;
+      }
+    }
+
+    /* All Released Completion Card */
+    .released-banner {
+      background: rgba(56, 178, 172, 0.08);
+      border: 1px solid rgba(56, 178, 172, 0.28);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .released-icon {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .released-text {
+      font-size: 0.92rem;
+      color: #B2F5EA;
+      line-height: 1.7;
+    }
+
+    /* Controllable / Baby Steps List */
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 14px;
+      padding: 14px 14px 14px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .step-card.done {
+      opacity: 0.52;
+      border-left-color: var(--text-dim);
+    }
+
+    .step-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid rgba(56, 178, 172, 0.6);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+      transition: all 0.18s;
+    }
+
+    .step-checkbox:checked {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .step-checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #061314;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-action {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .step-card.done .step-action {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .step-origin {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      word-break: break-word;
+    }
+
+    .step-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1rem;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.18s, background 0.18s;
+    }
+
+    .step-del-btn:hover {
+      color: #FEB2B2;
+      background: rgba(229, 62, 62, 0.12);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .secondary-btn:hover {
+      background: var(--card-hover);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      background: rgba(21, 28, 40, 0.5);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .text-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
+    }
+
+    .text-link-btn:hover {
+      color: var(--text);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .api-input-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .api-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      padding: 11px 13px;
+      font-size: 0.9rem;
+      font-family: monospace;
+      outline: none;
+    }
+
+    .api-input:focus {
+      border-color: var(--teal);
+    }
+
+    .modal-note {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      border: none;
+      background: var(--teal);
+      color: #061314;
+    }
+
+    .btn-clear {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: var(--text);
+      border: 1px solid rgba(56, 178, 172, 0.35);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38B2AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16v8H4z"/>
+            <path d="M6 16v4"/>
+            <path d="M10 16v5"/>
+            <path d="M14 16v4"/>
+            <path d="M18 16v5"/>
+          </svg>
+        </div>
+        <span class="brand-title">ShredMind</span>
+      </div>
+      <div class="header-actions">
+        <button id="muteBtn" class="icon-btn" type="button" title="効果音のオン/オフ" aria-label="効果音のオン/オフ">🔊</button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="APIキー設定" aria-label="APIキー設定">⚙️</button>
+      </div>
+    </header>
+
+    <div id="demoBanner" class="demo-banner" role="button" tabindex="0">
+      <span>デモモード中（設定からAPIキー登録で本番AI稼働）</span>
+      <span class="demo-banner-link">設定する</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="画面切替">
+      <button id="tabDump" class="nav-tab active" type="button">吐き出す</button>
+      <button id="tabSteps" class="nav-tab" type="button">
+        小さな一歩 <span id="stepsBadge" class="badge empty">0</span>
+      </button>
+    </nav>
+
+    <!-- View 1: Brain Dump Input -->
+    <main id="viewDump" class="view active">
+      <div class="chips-label">書き出しのきっかけ（タップで挿入）</div>
+      <div class="chips-row" id="chipsRow">
+        <button class="chip" type="button" data-template="明日の仕事のことを考えると、">#明日の仕事が怖い</button>
+        <button class="chip" type="button" data-template="あの人の一言がずっと頭から離れなくて、">#あの人の一言が気になる</button>
+        <button class="chip" type="button" data-template="やることが多すぎて何から手をつけていいか分からず、">#タスクが多すぎる</button>
+        <button class="chip" type="button" data-template="なんとなく強い孤独感があって、">#なんとなく孤独</button>
+        <button class="chip" type="button" data-template="過去のミスを思い出してしまって、">#ミスを引きずっている</button>
+      </div>
+
+      <div class="dump-box">
+        <textarea
+          id="dumpInput"
+          placeholder="いま頭にあるモヤモヤを、整えずそのまま書き出して…&#10;&#10;例：明日の会議でうまく話せるか不安。上司にどう思われているかも気になるし、資料の修正もまだ終わっていない。"
+          aria-label="モヤモヤの入力欄"
+        ></textarea>
+        <div class="dump-toolbar">
+          <span id="charHint" class="char-hint">箇条書きでも殴り書きでもOK</span>
+          <div class="toolbar-right">
+            <button id="clearTextBtn" class="clear-text-btn" type="button">クリア</button>
+            <button id="micBtn" class="mic-btn hidden" type="button" aria-label="音声入力">
+              <span id="micIcon">🎙️</span>
+              <span id="micLabel">声で入力</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="analyzeBtn" class="primary-btn" type="button">
+        <span id="analyzeBtnText">整理して手放す</span>
+      </button>
+
+      <div id="errorBox" class="error-box" role="alert"></div>
+    </main>
+
+    <!-- View 2: AI Sorting Result & Shredder -->
+    <section id="viewResult" class="view" aria-label="仕分け結果">
+      <div class="result-section" id="uncontrollableSection">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-dot amber"></span>
+            <h2 class="section-title">今コントロールできないこと</h2>
+          </div>
+          <button id="shredAllBtn" class="shred-all-btn" type="button">すべて一括で手放す</button>
+        </div>
+        <p class="section-sub">他人の評価・過去・まだ起きない未来は、ここで細断して手放しましょう。</p>
+        <div id="uncontrollableList" class="cards-stack"></div>
+      </div>
+
+      <div class="result-section" id="controllableResultSection">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-dot teal"></span>
+            <h2 class="section-title">今できる小さな一歩（2分アクション）</h2>
+          </div>
+        </div>
+        <p class="section-sub">「小さな一歩」リストへ自動で保存しました。</p>
+        <div id="controllableResultList" class="cards-stack"></div>
+      </div>
+
+      <button id="backToDumpBtn" class="secondary-btn" type="button">新しく書き出す</button>
+    </section>
+
+    <!-- View 3: Saved Baby Steps -->
+    <section id="viewSteps" class="view" aria-label="小さな一歩リスト">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-dot teal"></span>
+          <h2 class="section-title">保存された小さな一歩</h2>
+        </div>
+        <button id="clearDoneBtn" class="text-link-btn" type="button" style="display:none;">完了済みを削除</button>
+      </div>
+      <p class="section-sub">重いタスクを2分で始められる形に分解したリストです。</p>
+      <div id="savedStepsList" class="cards-stack"></div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">Gemini APIキー設定</h3>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <label class="modal-label" for="apiKeyInput">Google AI Studio の APIキー</label>
+      <div class="api-input-wrap">
+        <input id="apiKeyInput" class="api-input" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+        <button id="toggleKeyVisBtn" class="icon-btn" type="button" title="表示切替" aria-label="表示切替">👁️</button>
+      </div>
+      <p class="modal-note">
+        ※APIキーはお使いのブラウザ内（localStorage）のみに保存されます。書き出した内容も外部データベースには一切保存されず、仕分け時のみGoogleのGemini API（gemini-2.5-flash）へ直接送信されます。未設定の場合はデモモードで動作します。
+      </p>
+      <div class="modal-actions">
+        <button id="clearKeyBtn" class="btn-clear" type="button">キーを削除</button>
+        <button id="saveKeyBtn" class="btn-save" type="button">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // Storage Keys & State
+      // ==========================================
+      const STORAGE_API_KEY = 'shredmind_gemini_api_key';
+      const STORAGE_STEPS_KEY = 'shredmind_baby_steps';
+      const STORAGE_MUTE_KEY = 'shredmind_muted';
+
+      let state = {
+        apiKey: localStorage.getItem(STORAGE_API_KEY) || '',
+        muted: localStorage.getItem(STORAGE_MUTE_KEY) === 'true',
+        steps: loadSteps(),
+        currentUncontrollable: [],
+        currentControllable: [],
+        isAnalyzing: false,
+        isRecording: false
+      };
+
+      function loadSteps() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STEPS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveSteps() {
+        localStorage.setItem(STORAGE_STEPS_KEY, JSON.stringify(state.steps));
+        updateStepsBadge();
+      }
+
+      // ==========================================
+      // DOM Elements
+      // ==========================================
+      const dumpInput = document.getElementById('dumpInput');
+      const charHint = document.getElementById('charHint');
+      const clearTextBtn = document.getElementById('clearTextBtn');
+      const micBtn = document.getElementById('micBtn');
+      const micIcon = document.getElementById('micIcon');
+      const micLabel = document.getElementById('micLabel');
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      const analyzeBtnText = document.getElementById('analyzeBtnText');
+      const errorBox = document.getElementById('errorBox');
+      const demoBanner = document.getElementById('demoBanner');
+
+      const tabDump = document.getElementById('tabDump');
+      const tabSteps = document.getElementById('tabSteps');
+      const stepsBadge = document.getElementById('stepsBadge');
+
+      const viewDump = document.getElementById('viewDump');
+      const viewResult = document.getElementById('viewResult');
+      const viewSteps = document.getElementById('viewSteps');
+
+      const uncontrollableList = document.getElementById('uncontrollableList');
+      const controllableResultList = document.getElementById('controllableResultList');
+      const controllableResultSection = document.getElementById('controllableResultSection');
+      const shredAllBtn = document.getElementById('shredAllBtn');
+      const backToDumpBtn = document.getElementById('backToDumpBtn');
+
+      const savedStepsList = document.getElementById('savedStepsList');
+      const clearDoneBtn = document.getElementById('clearDoneBtn');
+
+      const muteBtn = document.getElementById('muteBtn');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const toggleKeyVisBtn = document.getElementById('toggleKeyVisBtn');
+      const saveKeyBtn = document.getElementById('saveKeyBtn');
+      const clearKeyBtn = document.getElementById('clearKeyBtn');
+      const toastEl = document.getElementById('toast');
+
+      // ==========================================
+      // Web Audio API (Gentle Paper Shred & Chime)
+      // ==========================================
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playShredSound() {
+        if (state.muted) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const duration = 0.65;
+        const sampleRate = ctx.sampleRate;
+        const bufferSize = Math.floor(sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
+        const data = buffer.getChannelData(0);
+
+        // Textured soft noise resembling paper fibers tearing gently
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const t = i / sampleRate;
+          const white = Math.random() * 2 - 1;
+          // Smooth pink-ish filter + subtle rhythmic grain
+          lastOut = (lastOut + 0.14 * white) / 1.14;
+          const grain = 0.72 + 0.28 * Math.sin(t * 95) * Math.sin(t * 23);
+          data[i] = lastOut * grain * 1.8;
+        }
+
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(1400, now);
+        bandpass.frequency.exponentialRampToValueAtTime(750, now + duration);
+        bandpass.Q.value = 1.1;
+
+        const lowpass = ctx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 2600;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+        gain.gain.setValueAtTime(0.14, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        source.connect(bandpass);
+        bandpass.connect(lowpass);
+        lowpass.connect(gain);
+        gain.connect(ctx.destination);
+
+        source.start(now);
+        source.stop(now + duration + 0.02);
+      }
+
+      function playSoftChime() {
+        if (state.muted) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.38);
+      }
+
+      // ==========================================
+      // UI Helpers
+      // ==========================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          errorBox.classList.remove('visible');
+          errorBox.textContent = '';
+          return;
+        }
+        errorBox.textContent = msg;
+        errorBox.classList.add('visible');
+      }
+
+      function updateDemoBanner() {
+        if (state.apiKey.trim()) {
+          demoBanner.classList.add('hidden');
+        } else {
+          demoBanner.classList.remove('hidden');
+        }
+      }
+
+      function updateMuteUI() {
+        muteBtn.textContent = state.muted ? '🔇' : '🔊';
+        muteBtn.classList.toggle('muted', state.muted);
+      }
+
+      function updateStepsBadge() {
+        const activeCount = state.steps.filter(s => !s.done).length;
+        stepsBadge.textContent = activeCount;
+        stepsBadge.classList.toggle('empty', activeCount === 0);
+      }
+
+      function switchView(name) {
+        viewDump.classList.toggle('active', name === 'dump');
+        viewResult.classList.toggle('active', name === 'result');
+        viewSteps.classList.toggle('active', name === 'steps');
+
+        tabDump.classList.toggle('active', name === 'dump' || name === 'result');
+        tabSteps.classList.toggle('active', name === 'steps');
+
+        if (name === 'steps') {
+          renderSavedSteps();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ==========================================
+      // Prompt Chips & Textarea
+      // ==========================================
+      document.getElementById('chipsRow').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        const tpl = chip.dataset.template || '';
+        const current = dumpInput.value;
+        const prefix = current.trim().length > 0 && !current.endsWith('\n') ? '\n' : '';
+        dumpInput.value = current + prefix + tpl;
+        dumpInput.focus();
+        dumpInput.setSelectionRange(dumpInput.value.length, dumpInput.value.length);
+        updateTextareaState();
+      });
+
+      function updateTextareaState() {
+        const len = dumpInput.value.trim().length;
+        clearTextBtn.classList.toggle('visible', len > 0);
+        charHint.textContent = len > 0 ? `${len}文字` : '箇条書きでも殴り書きでもOK';
+      }
+
+      dumpInput.addEventListener('input', () => {
+        updateTextareaState();
+        showError('');
+      });
+
+      clearTextBtn.addEventListener('click', () => {
+        dumpInput.value = '';
+        updateTextareaState();
+        dumpInput.focus();
+      });
+
+      // ==========================================
+      // Voice Input (Web Speech API)
+      // ==========================================
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let baseTextBeforeSpeech = '';
+
+      if (SpeechRecognition) {
+        micBtn.classList.remove('hidden');
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ja-JP';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          state.isRecording = true;
+          baseTextBeforeSpeech = dumpInput.value;
+          if (baseTextBeforeSpeech && !baseTextBeforeSpeech.endsWith('\n') && !baseTextBeforeSpeech.endsWith(' ')) {
+            baseTextBeforeSpeech += '\n';
+          }
+          micBtn.classList.add('recording');
+          micIcon.textContent = '⏹️';
+          micLabel.textContent = '聴いています…';
+        };
+
+        recognition.onresult = (event) => {
+          let finalTranscript = '';
+          let interimTranscript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) {
+              finalTranscript += res[0].transcript;
+            } else {
+              interimTranscript += res[0].transcript;
+            }
+          }
+          dumpInput.value = baseTextBeforeSpeech + finalTranscript + interimTranscript;
+          updateTextareaState();
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error === 'not-allowed') {
+            showToast('マイクの使用が許可されていません');
+          }
+          stopRecording();
+        };
+
+        recognition.onend = () => {
+          stopRecording();
+        };
+
+        micBtn.addEventListener('click', () => {
+          if (state.isRecording) {
+            recognition.stop();
+          } else {
+            try {
+              recognition.start();
+            } catch {
+              stopRecording();
+            }
+          }
+        });
+      }
+
+      function stopRecording() {
+        state.isRecording = false;
+        micBtn.classList.remove('recording');
+        micIcon.textContent = '🎙️';
+        micLabel.textContent = '声で入力';
+      }
+
+      // ==========================================
+      // Gemini API & Demo Mode Classification
+      // ==========================================
+      const SYSTEM_INSTRUCTION = `あなたは温かく客観的なメンタルケア・アシスタントです。
+ユーザーが吐き出した仕事の不安や頭の中のモヤモヤを分析し、認知負荷を下げるために以下の2つの配列に分類してJSON形式で返してください。
+
+1. "uncontrollable"（今コントロールできないこと：他人の感情・評価、過去のミス、まだ起きていない未来の予測、どうにもならない環境など）
+   - "text": 抽出した不安やモヤモヤを簡潔に言語化した文
+   - "compassion": その不安を抱えていたユーザーへの1行の優しい労いメッセージ（押し付けがましくなく、静かに寄り添うトーン。例：「他人の反応はあなたの責任範囲外です。今日までよく抱えていましたね。」）
+
+2. "controllable"（今コントロールできること：具体的な行動、連絡、タスク整理など）
+   - "original": 元の悩みやタスクの短い要約
+   - "baby_step": 心理的ハードルを極限まで下げた「2分でできる超具体的な最初の小さな一歩」（例：「明日の朝、PCを開いて件名だけ下書きする」）
+
+ルール：
+- 入力が抽象的な孤独感や不安のみの場合、controllableは空配列[]でも構いません。逆にタスクばかりの場合も、背後にある「完璧にやらなければ」「評価が下がるかも」といったコントロール不能な焦りがあればuncontrollableに1件は抽出してください。
+- 必ず以下のJSON構造のみを出力してください。
+{
+  "uncontrollable": [
+    { "text": "string", "compassion": "string" }
+  ],
+  "controllable": [
+    { "original": "string", "baby_step": "string" }
+  ]
+}`;
+
+      async function analyzeWithGemini(text, apiKey) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: SYSTEM_INSTRUCTION }]
+            },
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text }]
+              }
+            ],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.4
+            }
+          })
+        });
+
+        if (!res.ok) {
+          let errDetail = '';
+          try {
+            const errJson = await res.json();
+            errDetail = errJson.error?.message || '';
+          } catch {}
+          if (res.status === 400 || res.status === 403) {
+            throw new Error('APIキーが無効か権限がありません。右上の⚙️から確認してください。');
+          }
+          throw new Error(`AI通信エラー (${res.status})${errDetail ? ': ' + errDetail.slice(0, 80) : ''}`);
+        }
+
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('AIから有効な応答が得られませんでした。');
+
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+        const parsed = JSON.parse(cleaned);
+        return {
+          uncontrollable: Array.isArray(parsed.uncontrollable) ? parsed.uncontrollable : [],
+          controllable: Array.isArray(parsed.controllable) ? parsed.controllable : []
+        };
+      }
+
+      async function analyzeDemoMode(text) {
+        await new Promise(r => setTimeout(r, 950));
+
+        const uncontrollable = [];
+        const controllable = [];
+
+        if (/上司|同僚|あの人|評価|反応|嫌われ|怒られ|一言|人間関係/.test(text)) {
+          uncontrollable.push({
+            text: '相手の機嫌や、自分がどう評価されているかという他人の領域',
+            compassion: '他人の頭の中や反応はあなたの責任範囲外です。今までよく気を使って抱えていましたね。'
+          });
+        }
+
+        if (/明日|未来|会議|プレゼン|失敗|怖い|不安|うまく/.test(text)) {
+          uncontrollable.push({
+            text: 'まだ起きていない未来の出来事や、最悪のシナリオの予測',
+            compassion: '起きていない未来を今ここで背負う必要はありません。まずは今夜の休息を優先して大丈夫です。'
+          });
+        }
+
+        if (/ミス|過去|後悔|やってしま|引きず/.test(text)) {
+          uncontrollable.push({
+            text: 'すでに終わってしまった過去の出来事への後悔',
+            compassion: '過去は書き換えられませんが、誠実に向き合おうとした事実だけで十分です。ここで手放しましょう。'
+          });
+        }
+
+        if (/孤独|一人|ひとり|寂し|誰も/.test(text)) {
+          uncontrollable.push({
+            text: '周囲との距離感や、ふと押し寄せる静かな孤独感',
+            compassion: '孤独を感じるのは、あなたがこれまで一人で踏ん張ってきた証拠です。今は何も頑張らなくて大丈夫ですよ。'
+          });
+        }
+
+        if (uncontrollable.length === 0) {
+          const snippet = text.trim().replace(/\n/g, ' ').slice(0, 34);
+          uncontrollable.push({
+            text: `「${snippet}${text.trim().length > 34 ? '…' : ''}」にまつわる、今すぐは変えられない不安`,
+            compassion: '今この瞬間に答えを出せないことを抱え続ける必要はありません。今日までよく耐えてきましたね。'
+          });
+        }
+
+        if (/資料|タスク|終わら|仕事|連絡|メール|チャット|返信|準備|会議/.test(text)) {
+          controllable.push({
+            original: '抱えている作業や連絡へのプレッシャー',
+            baby_step: '次にPCを開いたとき、最初の2分だけ「ファイルを開く（または件名だけ打つ）」をやる'
+          });
+        }
+
+        if (/多すぎ|パンク|何から|整理/.test(text)) {
+          controllable.push({
+            original: 'タスクが多すぎて頭が回らない状態',
+            baby_step: '付箋かメモ帳に「今日絶対にやる1つ」だけを書いて、残りは視界から隠す'
+          });
+        }
+
+        if (controllable.length === 0) {
+          controllable.push({
+            original: '思考の疲れを少しだけ緩めること',
+            baby_step: '温かい飲み物を一口飲むか、肩の力を抜いてゆっくり1回だけ深く息を吐く'
+          });
+        }
+
+        return { uncontrollable, controllable };
+      }
+
+      // ==========================================
+      // Analyze Flow
+      // ==========================================
+      analyzeBtn.addEventListener('click', async () => {
+        const text = dumpInput.value.trim();
+        if (!text) {
+          showToast('まずはモヤモヤを少し書き出してみてください');
+          dumpInput.focus();
+          return;
+        }
+        if (state.isAnalyzing) return;
+
+        if (state.isRecording && recognition) {
+          recognition.stop();
+        }
+
+        state.isAnalyzing = true;
+        showError('');
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '<span class="spinner"></span><span>思考を仕分けています…</span>';
+
+        try {
+          const result = state.apiKey.trim()
+            ? await analyzeWithGemini(text, state.apiKey.trim())
+            : await analyzeDemoMode(text);
+
+          state.currentUncontrollable = result.uncontrollable.map((item, idx) => ({
+            id: `u_${Date.now()}_${idx}`,
+            text: item.text || '',
+            compassion: item.compassion || '今すぐ背負わなくていい荷物です。今日までお疲れさまでした。'
+          }));
+
+          const newSteps = result.controllable.map((item, idx) => ({
+            id: `s_${Date.now()}_${idx}`,
+            original: item.original || '',
+            baby_step: item.baby_step || '',
+            done: false,
+            createdAt: Date.now()
+          })).filter(s => s.baby_step);
+
+          state.currentControllable = newSteps;
+          if (newSteps.length > 0) {
+            state.steps = [...newSteps, ...state.steps];
+            saveSteps();
+          }
+
+          renderResultView();
+          switchView('result');
+        } catch (err) {
+          showError(err instanceof Error ? err.message : '仕分け中にエラーが発生しました。');
+        } finally {
+          state.isAnalyzing = false;
+          analyzeBtn.disabled = false;
+          analyzeBtn.innerHTML = '<span>整理して手放す</span>';
+        }
+      });
+
+      // ==========================================
+      // Render Result & Shredder Animation
+      // ==========================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderResultView() {
+        // Render uncontrollable cards
+        if (state.currentUncontrollable.length === 0) {
+          shredAllBtn.style.display = 'none';
+          uncontrollableList.innerHTML = `
+            <div class="released-banner">
+              <div class="released-icon">🌿</div>
+              <div class="released-text">今のあなたに背負う必要のない荷物は、すべて手放しました。</div>
+            </div>`;
+        } else {
+          shredAllBtn.style.display = state.currentUncontrollable.length > 1 ? 'inline-block' : 'none';
+          uncontrollableList.innerHTML = state.currentUncontrollable.map(item => `
+            <div class="shred-wrapper" data-id="${item.id}">
+              <div class="uncontrollable-card">
+                <div class="card-worry-text">${escapeHtml(item.text)}</div>
+                <div class="card-compassion">${escapeHtml(item.compassion)}</div>
+                <button class="shred-btn" type="button" data-shred-id="${item.id}">
+                  <span>✂️</span><span>細断して手放す</span>
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Render newly added controllable steps
+        if (state.currentControllable.length === 0) {
+          controllableResultSection.style.display = 'none';
+        } else {
+          controllableResultSection.style.display = 'block';
+          controllableResultList.innerHTML = state.currentControllable.map(step => {
+            const liveStep = state.steps.find(s => s.id === step.id) || step;
+            return renderStepCardHtml(liveStep);
+          }).join('');
+        }
+      }
+
+      function shredCardElement(wrapperEl, id) {
+        if (!wrapperEl || wrapperEl.dataset.shredding === 'true') return;
+        wrapperEl.dataset.shredding = 'true';
+
+        const cardEl = wrapperEl.querySelector('.uncontrollable-card');
+        if (!cardEl) return;
+
+        const rect = cardEl.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+        const stripCount = 9;
+
+        playShredSound();
+
+        // Build shred stage with vertical strips cloning the exact card visual
+        const stage = document.createElement('div');
+        stage.className = 'shred-stage';
+        stage.style.height = `${height}px`;
+
+        const slit = document.createElement('div');
+        slit.className = 'shred-slit';
+        stage.appendChild(slit);
+
+        const stripWidth = width / stripCount;
+        for (let i = 0; i < stripCount; i++) {
+          const strip = document.createElement('div');
+          strip.className = 'shred-strip';
+          strip.style.left = `${i * stripWidth}px`;
+          strip.style.width = `${stripWidth + 0.6}px`;
+
+          const delay = (Math.random() * 0.14).toFixed(3);
+          const dur = (0.78 + Math.random() * 0.28).toFixed(3);
+          const drift = ((Math.random() - 0.5) * 34).toFixed(1);
+          const jiggle = ((Math.random() - 0.5) * 4).toFixed(1);
+          const rot = ((Math.random() - 0.5) * 18).toFixed(1);
+
+          strip.style.setProperty('--delay', `${delay}s`);
+          strip.style.setProperty('--dur', `${dur}s`);
+          strip.style.setProperty('--drift', `${drift}px`);
+          strip.style.setProperty('--jiggle', `${jiggle}px`);
+          strip.style.setProperty('--rot', `${rot}deg`);
+
+          const inner = document.createElement('div');
+          inner.className = 'shred-strip-inner';
+          inner.style.setProperty('--full-w', `${width}px`);
+          inner.style.left = `${-i * stripWidth}px`;
+
+          const clone = cardEl.cloneNode(true);
+          clone.style.margin = '0';
+          clone.style.height = `${height}px`;
+          inner.appendChild(clone);
+          strip.appendChild(inner);
+          stage.appendChild(strip);
+        }
+
+        wrapperEl.style.maxHeight = `${height}px`;
+        wrapperEl.innerHTML = '';
+        wrapperEl.appendChild(stage);
+
+        // Collapse container smoothly after strips fall
+        setTimeout(() => {
+          wrapperEl.style.maxHeight = '0px';
+          wrapperEl.style.opacity = '0';
+          wrapperEl.style.marginTop = '-12px';
+        }, 720);
+
+        setTimeout(() => {
+          state.currentUncontrollable = state.currentUncontrollable.filter(x => x.id !== id);
+          wrapperEl.remove();
+
+          if (state.currentUncontrollable.length <= 1) {
+            shredAllBtn.style.display = 'none';
+          }
+          if (state.currentUncontrollable.length === 0) {
+            uncontrollableList.innerHTML = `
+              <div class="released-banner">
+                <div class="released-icon">🌿</div>
+                <div class="released-text">今のあなたに背負う必要のない荷物は、すべて手放しました。</div>
+              </div>`;
+            playSoftChime();
+          }
+        }, 1050);
+      }
+
+      uncontrollableList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-shred-id]');
+        if (!btn) return;
+        const id = btn.dataset.shredId;
+        const wrapper = btn.closest('.shred-wrapper');
+        shredCardElement(wrapper, id);
+      });
+
+      shredAllBtn.addEventListener('click', () => {
+        const wrappers = Array.from(uncontrollableList.querySelectorAll('.shred-wrapper'));
+        shredAllBtn.style.display = 'none';
+        wrappers.forEach((wrapper, idx) => {
+          setTimeout(() => {
+            shredCardElement(wrapper, wrapper.dataset.id);
+          }, idx * 180);
+        });
+      });
+
+      backToDumpBtn.addEventListener('click', () => {
+        dumpInput.value = '';
+        updateTextareaState();
+        switchView('dump');
+        dumpInput.focus();
+      });
+
+      // ==========================================
+      // Saved Baby Steps List
+      // ==========================================
+      function renderStepCardHtml(step) {
+        return `
+          <div class="step-card ${step.done ? 'done' : ''}" data-step-id="${step.id}">
+            <input type="checkbox" class="step-checkbox" ${step.done ? 'checked' : ''} aria-label="完了チェック">
+            <div class="step-body">
+              <div class="step-action">${escapeHtml(step.baby_step)}</div>
+              ${step.original ? `<div class="step-origin">元メモ：${escapeHtml(step.original)}</div>` : ''}
+            </div>
+            <button class="step-del-btn" type="button" data-del-step="${step.id}" aria-label="削除">✕</button>
+          </div>
+        `;
+      }
+
+      function renderSavedSteps() {
+        const hasDone = state.steps.some(s => s.done);
+        clearDoneBtn.style.display = hasDone ? 'inline-block' : 'none';
+
+        if (state.steps.length === 0) {
+          savedStepsList.innerHTML = `
+            <div class="empty-state">
+              まだ保存された「小さな一歩」はありません。<br>
+              モヤモヤを吐き出すと、2分でできる行動だけがここに残ります。
+            </div>`;
+          return;
+        }
+
+        savedStepsList.innerHTML = state.steps.map(renderStepCardHtml).join('');
+      }
+
+      function handleStepListInteraction(container) {
+        container.addEventListener('change', (e) => {
+          const cb = e.target.closest('.step-checkbox');
+          if (!cb) return;
+          const card = cb.closest('.step-card');
+          const id = card.dataset.stepId;
+          const target = state.steps.find(s => s.id === id);
+          if (target) {
+            target.done = cb.checked;
+            card.classList.toggle('done', target.done);
+            saveSteps();
+            if (target.done) playSoftChime();
+            if (container === savedStepsList) {
+              clearDoneBtn.style.display = state.steps.some(s => s.done) ? 'inline-block' : 'none';
+            }
+          }
+        });
+
+        container.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-step]');
+          if (!delBtn) return;
+          const id = delBtn.dataset.delStep;
+          state.steps = state.steps.filter(s => s.id !== id);
+          state.currentControllable = state.currentControllable.filter(s => s.id !== id);
+          saveSteps();
+          const card = delBtn.closest('.step-card');
+          if (card) card.remove();
+          if (container === savedStepsList) renderSavedSteps();
+          if (container === controllableResultList && state.currentControllable.length === 0) {
+            controllableResultSection.style.display = 'none';
+          }
+        });
+      }
+
+      handleStepListInteraction(savedStepsList);
+      handleStepListInteraction(controllableResultList);
+
+      clearDoneBtn.addEventListener('click', () => {
+        state.steps = state.steps.filter(s => !s.done);
+        saveSteps();
+        renderSavedSteps();
+        showToast('完了済みの項目を削除しました');
+      });
+
+      // ==========================================
+      // Tabs, Mute & Settings Modal
+      // ==========================================
+      tabDump.addEventListener('click', () => {
+        switchView('dump');
+      });
+
+      tabSteps.addEventListener('click', () => {
+        switchView('steps');
+      });
+
+      muteBtn.addEventListener('click', () => {
+        state.muted = !state.muted;
+        localStorage.setItem(STORAGE_MUTE_KEY, String(state.muted));
+        updateMuteUI();
+        showToast(state.muted ? '効果音をミュートにしました' : '効果音をオンにしました');
+      });
+
+      function openSettings() {
+        apiKeyInput.value = state.apiKey;
+        apiKeyInput.type = 'password';
+        settingsModal.classList.add('open');
+      }
+
+      function closeSettings() {
+        settingsModal.classList.remove('open');
+      }
+
+      settingsBtn.addEventListener('click', openSettings);
+      demoBanner.addEventListener('click', openSettings);
+      closeModalBtn.addEventListener('click', closeSettings);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      toggleKeyVisBtn.addEventListener('click', () => {
+        apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+      });
+
+      saveKeyBtn.addEventListener('click', () => {
+        const val = apiKeyInput.value.trim();
+        state.apiKey = val;
+        if (val) {
+          localStorage.setItem(STORAGE_API_KEY, val);
+          showToast('APIキーを保存しました（本番AIモード）');
+        } else {
+          localStorage.removeItem(STORAGE_API_KEY);
+          showToast('デモモードに切り替えました');
+        }
+        updateDemoBanner();
+        closeSettings();
+      });
+
+      clearKeyBtn.addEventListener('click', () => {
+        state.apiKey = '';
+        apiKeyInput.value = '';
+        localStorage.removeItem(STORAGE_API_KEY);
+        updateDemoBanner();
+        showToast('APIキーを削除しました（デモモード）');
+        closeSettings();
+      });
+
+      // ==========================================
+      // Service Worker Registration (PWA)
+      // ==========================================
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Initialize UI
+      updateDemoBanner();
+      updateMuteUI();
+      updateStepsBadge();
+      updateTextareaState();
+    })();
+  </script>
+</body>
+</html>
